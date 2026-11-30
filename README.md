@@ -25,7 +25,7 @@ pip install -r requirements.txt
 jupyter nbconvert --to notebook --execute --inplace notebooks/reproduce_results.ipynb
 ```
 
-Or open the notebook and run all cells. It runs in a few seconds and ends with a check against the values published in the manuscript.
+Or open the notebook and run all cells. It runs in a few seconds and ends with a check that the code reproduces the values of the original draft.
 
 ## Methods
 
@@ -63,7 +63,7 @@ For each hourly series *x* (accidents or sensor alerts) and its exposure *d* (dr
 2. division by the number of drivers on duty: `movmean(x,3) ./ d`;
 3. standardization: `zscore(...)` (sample standard deviation).
 
-Wood-transport accidents of all providers are normalized by the driver roster of company C, as in the original analysis. Highway accidents are expressed as a risk, PRF accidents divided by the DNIT mean flow for the same hour.
+The wood-transport reference curve (227 accidents of all 43 providers) is smoothed and standardized but **not** normalized, because there is no work schedule for the providers as a whole. (The first draft divided it by company C's roster; that version is recomputed in the notebook only to check the original numbers, since it biases the comparison towards company C's sensors.) Highway accidents are expressed as a risk, PRF accidents divided by the DNIT mean flow for the same hour.
 
 ### Cosinor model
 
@@ -91,7 +91,7 @@ Simple linear regression (`fitlm`) between z-scored sensor alerts and z-scored a
 
 | Series | Amplitude (95 % CI) | Peak (95 % CI) | R² | p |
 |---|---|---|---|---|
-| Wood-transport accidents (all providers) | 1.34 (1.15–1.54) | 03:07 (02:34–03:41) | 0.941 | 5.1e-15 |
+| Wood-transport accidents (all providers) | 1.16 (0.73–1.59) | 03:11 (01:45–04:38) | 0.707 | 2.7e-7 |
 | A – eye-closure alerts | 1.12 (0.65–1.59) | 04:40 (03:01–06:20) | 0.650 | 1.9e-6 |
 | B – yawn alerts | 1.13 (0.66–1.59) | 04:08 (02:31–05:45) | 0.661 | 1.4e-6 |
 | C – attention alerts | 0.93 (0.34–1.52) | 03:27 (00:49–06:06) | 0.448 | 3.5e-4 |
@@ -100,10 +100,10 @@ Simple linear regression (`fitlm`) between z-scored sensor alerts and z-scored a
 
 | Sensor | R² vs all wood-transport accidents | R² vs own-company accidents |
 |---|---|---|
-| A – eye closure | 0.469 | 0.783 (p = 9.3e-9) |
-| B – yawn | 0.641 | 0.159 (p = 0.054) |
-| C – attention | 0.453 | 0.100 (p = 0.13) |
-| C – yawn | 0.877 | 0.221 (p = 0.020) |
+| A – eye closure | 0.229 | 0.783 (p = 9.3e-9) |
+| B – yawn | 0.425 | 0.159 (p = 0.054) |
+| C – attention | 0.265 | 0.100 (p = 0.13) |
+| C – yawn | 0.660 | 0.221 (p = 0.020) |
 
 ## Data privacy
 
