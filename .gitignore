@@ -1,0 +1,9 @@
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+.DS_Store
+# raw spreadsheets contain personal data (driver names, plates) and must never be committed
+matlab/raw/
+*.xlsx
+!figures/tables.xlsx
+prf_acidentes*.mat
