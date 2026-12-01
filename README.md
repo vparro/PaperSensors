@@ -9,6 +9,7 @@ The study asks whether alerts from driver-monitoring sensors (eye closure, yawni
 ```
 data/hourly_data.csv          single input file: 24 rows (hour 0–23), all series used in the paper
 src/papersensors.py           Python port of the analysis (moving average, z-score, cosinor, Bingham CIs, regression)
+src/peak_timing.py            peak timing of alerts vs accidents, weighted by number of events (Table 5, Fig. 7)
 notebooks/reproduce_results.ipynb   reproduces every table and figure from the CSV
 figures/                      figures and tables written by the notebook
 matlab/                       original MATLAB prototypes (kept for reference)
@@ -24,6 +25,8 @@ matlab/                       original MATLAB prototypes (kept for reference)
 pip install -r requirements.txt
 jupyter nbconvert --to notebook --execute --inplace notebooks/reproduce_results.ipynb
 ```
+
+Table 5 and Figure 7 (peak timing) are produced by `cd src && python peak_timing.py`.
 
 Or open the notebook and run all cells. It runs in a few seconds and ends with a check that the code reproduces the values of the original draft.
 
@@ -80,6 +83,14 @@ Simple linear regression (`fitlm`) between z-scored sensor alerts and z-scored a
 * for all wood-transport accidents (227, all providers), or
 * for the company's own accidents, at the same hour and with alerts lagged by one hour.
 
+### Peak timing and rate of change (Table 5, Fig. 7)
+
+z-scores give every series the same weight, although the series range from 227 accidents to 40,900 alerts. Peak times were therefore also estimated with a quasi-Poisson cosinor fitted to the raw hourly counts, with log(drivers on duty) as offset (no offset for the wood-transport accidents):
+
+log E[y(t)] = b0 + b1·cos(2πt/24) + b2·sin(2πt/24) + log(drivers(t)),  peak = atan2(b2, b1)·24/2π
+
+The Pearson dispersion factor φ measures how bursty the alerts are; n/φ is the number of effectively independent events. Uncertainty of each peak and of the lag between each sensor peak and the accident peak comes from 20,000 independent draws of the fitted coefficients. `P(later)` is the share of draws in which the sensor peaks after the accidents. The fastest rise is the one-hour interval with the largest increase of the smoothed alerts per driver.
+
 ### Notes on the original code
 
 * `cosinor.m` reports the p-value with `fpdf` (the F density) instead of the upper tail `1 - fcdf`. The p-values are therefore too small (for Eq. 1: 7.2e-15 instead of 1.2e-13). The Python port uses the correct tail; the p-values reported in the paper come from `fitlm` and are unaffected.
@@ -104,6 +115,16 @@ Simple linear regression (`fitlm`) between z-scored sensor alerts and z-scored a
 | B – yawn | 0.425 | 0.159 (p = 0.054) |
 | C – attention | 0.265 | 0.100 (p = 0.13) |
 | C – yawn | 0.660 | 0.221 (p = 0.020) |
+
+| Series | Events | φ | Effective events | Peak (95 % CI) | Lag vs accidents, h (95 % CI) | P(later) | Fastest rise |
+|---|---|---|---|---|---|---|---|
+| Wood-transport accidents | 227 | 1.0 | 227 | 03:05 (00:25–05:45) | — | — | — |
+| A – eye closure | 4,349 | 24.2 | 180 | 04:46 (03:29–06:04) | +1.7 (−1.3 to +4.7) | 0.88 | 23:00–00:00 |
+| B – yawn | 40,900 | 52.8 | 775 | 04:08 (02:53–05:23) | +1.1 (−1.9 to +4.0) | 0.77 | 23:00–00:00 |
+| C – attention | 2,895 | 33.5 | 86 | 04:12 (01:09–07:13) | +1.1 (−3.0 to +5.2) | 0.72 | 01:00–02:00 |
+| C – yawn | 6,149 | 10.8 | 571 | 02:33 (01:57–03:10) | −0.5 (−3.3 to +2.2) | 0.35 | 00:00–01:00 |
+
+Alerts accelerate 1.5–3.5 h before the accident peak, while the number of alerts peaks after it in three of the four sensors: the rate of change of fleet alerts is a candidate early-warning signal for the high-risk period.
 
 ## Data privacy
 
